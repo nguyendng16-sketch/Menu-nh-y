@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ĐỘ NHẠY OB52</title>
+    <style>
+        :root {
+            --neon-gold: #ffcc00;
+            --neon-blue: #00f2ff;
+            --bg-dark: #050505;
+            --panel-bg: rgba(20, 20, 20, 0.9);
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif; /* Font chữ kiểu tương lai */
+            background: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px; /* Hiệu ứng lưới laser nền */
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--panel-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 15px rgba(255, 204, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng góc card */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 40px; height: 40px;
+            border-top: 3px solid var(--neon-gold);
+            border-left: 3px solid var(--neon-gold);
+        }
+
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 5px;
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 10px;
+            color: var(--neon-blue);
+            margin-bottom: 30px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 10px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            background: #111;
+            border: 1px solid #444;
+            color: var(--neon-gold);
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            outline: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+
+        .result-card {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .device-header {
+            background: linear-gradient(90deg, transparent, rgba(255, 204, 0, 0.2), transparent);
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 25px;
+            border-top: 1px solid var(--neon-gold);
+            border-bottom: 1px solid var(--neon-gold);
+        }
+
+        .stat-row {
+            margin-bottom: 20px;
+        }
+
+        .stat-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #ddd;
+        }
+
+        .stat-val {
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .bar-container {
+            height: 8px;
+            background: #222;
+            border-radius: 10px;
+            position: relative;
+            border: 1px solid #333;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ff9900, var(--neon-gold));
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Custom Scrollbar cho Select */
+        select::-webkit-scrollbar { width: 5px; }
+        select::-webkit-scrollbar-track { background: #111; }
+        select::-webkit-scrollbar-thumb { background: var(--neon-gold); }
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <h1>FF SETTINGS ON52</h1>
+    <p class="subtitle">ĐỘ NHẠY TỐI ƯU THIẾT BỊ IOS</p>
+
+    <div class="form-group">
+        <label>CHỌN DÒNG MÁY</label>
+        <select id="deviceSelect" onchange="showSensitivity()">
+            <option value="">-- SELECT IPHONE --</option>
+        </select>
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <div class="device-header" id="displayModel">IPHONE UNKNOWN</div>
+        
+        <div id="statsContainer">
+            </div>
+    </div>
+</div>
+
+<script>
+    const sensData = {
+        "iPhone 6": [182, 175, 160, 155, 120, 140],
+        "iPhone 6 Plus": [178, 170, 158, 150, 115, 135],
+        "iPhone 7": [185, 180, 165, 160, 125, 145],
+        "iPhone 7 Plus": [180, 175, 162, 158, 118, 138],
+        "iPhone 8": [188, 182, 168, 162, 128, 148],
+        "iPhone 8 Plus": [183, 178, 164, 159, 120, 140],
+        "iPhone X": [190, 185, 170, 165, 130, 150],
+        "iPhone XS": [192, 186, 172, 167, 132, 152],
+        "iPhone XS Max": [188, 182, 168, 162, 125, 145],
+        "iPhone 11": [178, 188, 175, 170, 135, 155],
+        "iPhone 11 Pro": [161, 189, 176, 171, 136, 156],
+        "iPhone 11 Pro Max": [190, 184, 170, 165, 128, 148],
+        "iPhone 12": [159, 190, 178, 172, 138, 158],
+        "iPhone 12 Pro": [171, 191, 179, 173, 140, 160],
+        "iPhone 12 Pro Max": [169, 186, 174, 168, 132, 152],
+        "iPhone 13": [147, 192, 180, 175, 142, 162],
+        "iPhone 13 Pro": [185, 193, 181, 176, 144, 164],
+        "iPhone 13 Pro Max": [181, 188, 176, 170, 135, 155],
+        "iPhone 14": [179, 178, 176, 129, 135, 198],
+        "iPhone 14 Pro": [181, 199, 167, 187, 198, 179],
+        "iPhone 14 Pro Max": [176, 190, 178, 172, 138, 158],
+        "iPhone 15": [176, 193, 187, 197, 187, 200],
+        "iPhone 15 Pro": [167, 187, 137, 198, 108, 200],
+        "iPhone 15 Pro Max": [178, 192, 180, 174, 140, 160],
+        "iPhone 16 Pro Max": [169, 195, 185, 180, 145, 165],
+        "iPhone 17 Pro Max": [169, 198, 190, 185, 150, 170]
+    };
+
+    const labels = ["Nhìn xung quanh", "Hồng tâm", "Ống ngắm 2x", "Ống ngắm 4x", "Sniper Scope", "Free Look"];
+
+    const select = document.getElementById('deviceSelect');
+    Object.keys(sensData).forEach(model => {
+        let opt = document.createElement('option');
+        opt.value = model;
+        opt.textContent = model.toUpperCase();
+        select.appendChild(opt);
+    });
+
+    function showSensitivity() {
+        const model = select.value;
+        const card = document.getElementById('resultCard');
+        const container = document.getElementById('statsContainer');
+        const display = document.getElementById('displayModel');
+
+        if (!model) { card.style.display = 'none'; return; }
+
+        display.textContent = model.toUpperCase();
+        card.style.display = 'block';
+        container.innerHTML = '';
+
+        sensData[model].forEach((val, index) => {
+            const percent = (val / 200) * 100;
+            const html = `
+                <div class="stat-row">
+                    <div class="stat-info">
+                        <span>${labels[index]}</span>
+                        <span class="stat-val">${val}</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            setTimeout(() => {
+                container.querySelectorAll('.bar-fill')[index].style.width = percent + '%';
+            }, 100 + (index * 100)); // Hiệu ứng chạy từng thanh một
+        });
+    }
+</script>
+
+</body>
+</html>
